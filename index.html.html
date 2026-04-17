@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesquisa CSAT</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container { width: 100%; max-width: 520px; }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+      padding: 32px;
+      display: none;
+    }
+    .card.active { display: block; }
+    .tag {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    h1, h2 { margin: 0 0 12px; line-height: 1.25; }
+    p { margin: 0 0 24px; color: #4b5563; line-height: 1.5; }
+    .progress {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      transition: width 0.3s ease;
+    }
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .option {
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+    }
+    .option:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+    .option.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .score {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .option.selected .score {
+      background: #2563eb;
+      color: #fff;
+    }
+    .option-text strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      flex: 1;
+    }
+    .btn-primary:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .summary {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 20px 0 24px;
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+    .summary-item:last-child { border-bottom: none; }
+    .center { text-align: center; }
+    @media (max-width: 560px) {
+      .card { padding: 24px; }
+      .buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="card active" data-step="0">
+      <span class="tag">Pesquisa CSAT</span>
+      <h1>Avalie sua experiência na loja</h1>
+      <p>Responda às perguntas a seguir com uma nota de 1 a 5, sendo 1 muito insatisfeito e 5 muito satisfeito.</p>
+      <div class="buttons">
+        <button class="btn-primary" onclick="nextStep()">Começar</button>
+      </div>
+    </div>
+
+    <div class="card" data-step="1">
+      <span class="tag">Pergunta 1</span>
+      <h2>Qual seu nível de satisfação com o atendimento?</h2>
+      <p>Considere cordialidade, agilidade e disposição da equipe para ajudar.</p>
+      <div class="options" data-question="atendimento"></div>
+      <div class="buttons">
+        <button class="btn-secondary" onclick="prevStep()">Voltar</button>
+        <button class="btn-primary" id="next1" onclick="nextStep()" disabled>Próxima</button>
+      </div>
+    </div>
+
+    <div class="card" data-step="2">
+      <span class="tag">Pergunta 2</span>
+      <h2>Qual seu nível de satisfação com a manutenção da loja?</h2>
+      <p>Considere limpeza, conservação e aparência geral do ambiente.</p>
+      <div class="options" data-question="manutencao"></div>
+      <div class="buttons">
+        <button class="btn-secondary" onclick="prevStep()">Voltar</button>
+        <button class="btn-primary" id="next2" onclick="nextStep()" disabled>Próxima</button>
+      </div>
+    </div>
+
+    <div class="card" data-step="3">
+      <span class="tag">Pergunta 3</span>
+      <h2>Qual seu nível de satisfação com a organização das gôndolas?</h2>
+      <p>Considere disposição, sinalização e facilidade de visualização dos produtos.</p>
+      <div class="options" data-question="gondolas"></div>
+      <div class="buttons">
+        <button class="btn-secondary" onclick="prevStep()">Voltar</button>
+        <button class="btn-primary" id="next3" onclick="nextStep()" disabled>Próxima</button>
+      </div>
+    </div>
+
+    <div class="card" data-step="4">
+      <span class="tag">Pergunta 4</span>
+      <h2>Qual seu nível de satisfação com a quantidade de produtos em estoque?</h2>
+      <p>Considere disponibilidade dos itens que você procurou.</p>
+      <div class="options" data-question="estoque"></div>
+      <div class="buttons">
+        <button class="btn-secondary" onclick="prevStep()">Voltar</button>
+        <button class="btn-primary" id="next4" onclick="nextStep()" disabled>Próxima</button>
+      </div>
+    </div>
+
+    <div class="card" data-step="5">
+      <span class="tag">Pergunta 5</span>
+      <h2>Qual seu nível de satisfação com a facilidade de encontrar produtos?</h2>
+      <p>Considere localização, sinalização e clareza da disposição na loja.</p>
+      <div class="options" data-question="facilidade"></div>
+      <div class="buttons">
+        <button class="btn-secondary" onclick="prevStep()">Voltar</button>
+        <button class="btn-primary" id="next5" onclick="nextStep()" disabled>Próxima</button>
+      </div>
+    </div>
+
+    <div class="card" data-step="6">
+      <span class="tag">Pergunta 6</span>
+      <h2>Qual seu nível de satisfação com os descontos, preços e promoções?</h2>
+      <p>Considere percepção de valor, variedade de ofertas e clareza das promoções.</p>
+      <div class="options" data-question="precos"></div>
+      <div class="buttons">
+        <button class="btn-secondary" onclick="prevStep()">Voltar</button>
+        <button class="btn-primary" id="next6" onclick="nextStep()" disabled>Finalizar</button>
+      </div>
+    </div>
+
+    <div class="card" data-step="7">
+      <span class="tag">Resultado</span>
+      <h2>Obrigado por responder</h2>
+      <p>Resumo da sua pesquisa de satisfação:</p>
+      <div class="summary" id="summary"></div>
+      <p class="center"><strong>CSAT médio:</strong> <span id="csatScore">0</span>/5</p>
+      <div class="buttons">
+        <button class="btn-secondary" onclick="restartSurvey()">Responder novamente</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const labels = {
+      1: ["1", "Muito insatisfeito"],
+      2: ["2", "Insatisfeito"],
+      3: ["3", "Neutro"],
+      4: ["4", "Satisfeito"],
+      5: ["5", "Muito satisfeito"]
+    };
+
+    const questions = [
+      { key: "atendimento", label: "Atendimento" },
+      { key: "manutencao", label: "Manutenção da loja" },
+      { key: "gondolas", label: "Organização das gôndolas" },
+      { key: "estoque", label: "Quantidade de produtos em estoque" },
+      { key: "facilidade", label: "Facilidade de encontrar produtos" },
+      { key: "precos", label: "Descontos, preços e promoções" }
+    ];
+
+    const answers = {};
+    let currentStep = 0;
+    const totalSteps = 8;
+
+    function buildOptions() {
+      document.querySelectorAll('.options').forEach((container) => {
+        const questionKey = container.dataset.question;
+        container.innerHTML = '';
+
+        for (let i = 1; i <= 5; i++) {
+          const btn = document.createElement('div');
+          btn.className = 'option';
+          btn.innerHTML = `
+            <div class="score">${labels[i][0]}</div>
+            <div class="option-text">
+              <strong>${labels[i][1]}</strong>
+              <span>Selecione esta opção</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            answers[questionKey] = i;
+            [...container.children].forEach(el => el.classList.remove('selected'));
+            btn.classList.add('selected');
+            const step = [...document.querySelectorAll('.options')].indexOf(container) + 1;
+            const nextButton = document.getElementById(`next${step}`);
+            if (nextButton) nextButton.disabled = false;
+          });
+
+          container.appendChild(btn);
+        }
+      });
+    }
+
+    function showStep(step) {
+      document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+      const card = document.querySelector(`.card[data-step="${step}"]`);
+      if (card) card.classList.add('active');
+      currentStep = step;
+      updateProgress();
+      restoreSelections();
+      if (step === 7) renderSummary();
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps - 1) showStep(currentStep + 1);
+    }
+
+    function prevStep() {
+      if (currentStep > 0) showStep(currentStep - 1);
+    }
+
+    function updateProgress() {
+      const progress = (currentStep / (totalSteps - 1)) * 100;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+    }
+
+    function restoreSelections() {
+      questions.forEach((q, index) => {
+        const container = document.querySelector(`.options[data-question="${q.key}"]`);
+        if (!container) return;
+        [...container.children].forEach((option, i) => {
+          option.classList.toggle('selected', answers[q.key] === i + 1);
+        });
+        const nextButton = document.getElementById(`next${index + 1}`);
+        if (nextButton) nextButton.disabled = !answers[q.key];
+      });
+    }
+
+    function renderSummary() {
+      const summary = document.getElementById('summary');
+      summary.innerHTML = '';
+      let total = 0;
+
+      questions.forEach((q) => {
+        const value = answers[q.key] || 0;
+        total += value;
+        const item = document.createElement('div');
+        item.className = 'summary-item';
+        item.innerHTML = `<span>${q.label}</span><strong>${value}/5</strong>`;
+        summary.appendChild(item);
+      });
+
+      const avg = (total / questions.length).toFixed(1);
+      document.getElementById('csatScore').textContent = avg;
+    }
+
+    function restartSurvey() {
+      Object.keys(answers).forEach(key => delete answers[key]);
+      buildOptions();
+      showStep(0);
+    }
+
+    buildOptions();
+    showStep(0);
+  </script>
+</body>
+</html>
